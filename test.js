@@ -31,6 +31,9 @@ assert.deepEqual(string.get.hsl('hsl(240DEG 100% 50.5%)'), [240, 100, 50.5, 1]);
 assert.deepEqual(string.get.hwb('hwb(240, 100%, 50.5%)'), [240, 100, 50.5, 1]);
 assert.deepEqual(string.get.hwb('HWB(240DEG, 100%, 50.5%)'), [240, 100, 50.5, 1]);
 assert.deepEqual(string.get.hwb('hwb(12 50% 0%)'), [12, 50, 0, 1]);
+assert.deepEqual(string.get.hwb('hwb(0 0% 0% / 0.5)'), [0, 0, 0, 0.5]);
+assert.deepEqual(string.get.hwb('hwb(0 0% 0% / 50%)'), [0, 0, 0, 0.5]);
+assert.deepEqual(string.get('hwb(12 50% 0% / 0.25)'), {model: 'hwb', value: [12, 50, 0, 0.25]});
 
 // Generic .get()
 assert.deepEqual(string.get('invalid'), null);
