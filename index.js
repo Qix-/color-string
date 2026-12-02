@@ -154,11 +154,14 @@ cs.get.hwb = function (string) {
 		return null;
 	}
 
-	const hwb = /^hwb\(\s*([+-]?\d{0,3}(?:\.\d+)?)(?:deg)?\s*[\s,]\s*([+-]?[\d.]+)%\s*[\s,]\s*([+-]?[\d.]+)%\s*(?:[\s,]\s*([+-]?(?=\.\d|\d)(?:0|[1-9]\d*)?(?:\.\d*)?(?:e[+-]?\d+)?)\s*)?\)$/i;
+	// Allow comma or CSS Color 4 slash before alpha (same idea as hsl). Optional % on alpha.
+	const hwb = /^hwb\(\s*([+-]?\d{0,3}(?:\.\d+)?)(?:deg)?\s*[\s,]\s*([+-]?[\d.]+)%\s*[\s,]\s*([+-]?[\d.]+)%\s*(?:[,|/]\s*([+-]?(?=\.\d|\d)(?:0|[1-9]\d*)?(?:\.\d*)?(?:e[+-]?\d+)?)(%?)\s*)?\)$/i;
 	const match = string.match(hwb);
 
 	if (match) {
-		const alpha = Number.parseFloat(match[4]);
+		const alpha = match[4]
+			? (match[5] ? Number.parseFloat(match[4]) * 0.01 : Number.parseFloat(match[4]))
+			: Number.NaN;
 		const h = ((Number.parseFloat(match[1]) % 360) + 360) % 360;
 		const w = clamp(Number.parseFloat(match[2]), 0, 100);
 		const b = clamp(Number.parseFloat(match[3]), 0, 100);
