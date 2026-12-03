@@ -54,6 +54,8 @@ cs.get.rgb = function (string) {
 	const hex = /^#([a-f\d]{6})([a-f\d]{2})?$/i;
 	const rgba = /^rgba?\(\s*([+-]?(?:\d*\.)?\d+(?:e\d+)?)(?=[\s,])\s*(?:,\s*)?([+-]?(?:\d*\.)?\d+(?:e\d+)?)(?=[\s,])\s*(?:,\s*)?([+-]?(?:\d*\.)?\d+(?:e\d+)?)\s*(?:[\s,|/]\s*([+-]?(?:\d*\.)?\d+(?:e\d+)?)(%?)\s*)?\)$/i;
 	const per = /^rgba?\(\s*([+-]?[\d.]+)%\s*,?\s*([+-]?[\d.]+)%\s*,?\s*([+-]?[\d.]+)%\s*(?:[\s,|/]\s*([+-]?[\d.]+)(%?)\s*)?\)$/i;
+	// Modern CSS Color 4: each RGB channel may independently be a number or percentage.
+	const mixed = /^rgba?\(\s*([+-]?(?:\d*\.)?\d+(?:e\d+)?)(%?)\s+([+-]?(?:\d*\.)?\d+(?:e\d+)?)(%?)\s+([+-]?(?:\d*\.)?\d+(?:e\d+)?)(%?)\s*(?:\/\s*([+-]?(?:\d*\.)?\d+(?:e\d+)?)(%?)\s*)?\)$/i;
 	const keyword = /^(\w+)$/;
 
 	let rgb = [0, 0, 0, 1];
@@ -101,6 +103,16 @@ cs.get.rgb = function (string) {
 		if (match[4]) {
 			rgb[3] = match[5] ? Number.parseFloat(match[4]) * 0.01 : Number.parseFloat(match[4]);
 		}
+	} else if (match = string.match(mixed)) {
+		for (i = 0; i < 3; i++) {
+			const value = Number.parseFloat(match[(i * 2) + 1]);
+			const isPercent = match[(i * 2) + 2] === '%';
+			rgb[i] = isPercent ? Math.round(value * 2.55) : value;
+		}
+
+		if (match[7]) {
+			rgb[3] = match[8] ? Number.parseFloat(match[7]) * 0.01 : Number.parseFloat(match[7]);
+		}
 	} else if (match = string.toLowerCase().match(keyword)) {
 		if (match[1] === 'transparent') {
 			return [0, 0, 0, 0];
@@ -133,7 +145,7 @@ cs.get.hsl = function (string) {
 		return null;
 	}
 
-	const hsl = /^hsla?\(\s*([+-]?(?:\d{0,3}\.)?\d+)(?:deg)?\s*,?\s*([+-]?[\d.]+)%\s*,?\s*([+-]?[\d.]+)%\s*(?:[,|/]\s*([+-]?(?=\.\d|\d)(?:0|[1-9]\d*)?(?:\.\d*)?(?:e[+-]?\d+)?)\s*)?\)$/i;
+	const hsl = /^hsla?\(\s*([+-]?(?:\d{0,3}\.)?\d+)(?:deg)?\s*,?\s*([+-]?[\d.]+)%?\s*,?\s*([+-]?[\d.]+)%?\s*(?:[,|/]\s*([+-]?(?=\.\d|\d)(?:0|[1-9]\d*)?(?:\.\d*)?(?:e[+-]?\d+)?)(%?)\s*)?\)$/i;
 	const match = string.match(hsl);
 
 	if (match) {
@@ -141,7 +153,7 @@ cs.get.hsl = function (string) {
 		const h = ((Number.parseFloat(match[1]) % 360) + 360) % 360;
 		const s = clamp(Number.parseFloat(match[2]), 0, 100);
 		const l = clamp(Number.parseFloat(match[3]), 0, 100);
-		const a = clamp(Number.isNaN(alpha) ? 1 : alpha, 0, 1);
+		const a = clamp(Number.isNaN(alpha) ? 1 : (match[5] ? alpha * 0.01 : alpha), 0, 1);
 
 		return [h, s, l, a];
 	}
@@ -154,15 +166,24 @@ cs.get.hwb = function (string) {
 		return null;
 	}
 
-	const hwb = /^hwb\(\s*([+-]?\d{0,3}(?:\.\d+)?)(?:deg)?\s*[\s,]\s*([+-]?[\d.]+)%\s*[\s,]\s*([+-]?[\d.]+)%\s*(?:[\s,]\s*([+-]?(?=\.\d|\d)(?:0|[1-9]\d*)?(?:\.\d*)?(?:e[+-]?\d+)?)\s*)?\)$/i;
+	const hwb = /^hwb\(\s*([+-]?\d{0,3}(?:\.\d+)?)(?:deg)?\s*[\s,]\s*([+-]?[\d.]+)%?\s*[\s,]\s*([+-]?[\d.]+)%?\s*(?:[,|/]\s*([+-]?(?=\.\d|\d)(?:0|[1-9]\d*)?(?:\.\d*)?(?:e[+-]?\d+)?)(%?)\s*)?\)$/i;
 	const match = string.match(hwb);
 
 	if (match) {
 		const alpha = Number.parseFloat(match[4]);
 		const h = ((Number.parseFloat(match[1]) % 360) + 360) % 360;
-		const w = clamp(Number.parseFloat(match[2]), 0, 100);
-		const b = clamp(Number.parseFloat(match[3]), 0, 100);
-		const a = clamp(Number.isNaN(alpha) ? 1 : alpha, 0, 1);
+		let w = Number.parseFloat(match[2]);
+		let b = Number.parseFloat(match[3]);
+		// CSS Color 4: when W+B >= 100%, normalize by their sum before clamping.
+		const sum = w + b;
+		if (sum >= 100) {
+			w = (w / sum) * 100;
+			b = (b / sum) * 100;
+		} else {
+			w = clamp(w, 0, 100);
+			b = clamp(b, 0, 100);
+		}
+		const a = clamp(Number.isNaN(alpha) ? 1 : (match[5] ? alpha * 0.01 : alpha), 0, 1);
 		return [h, w, b, a];
 	}
 
