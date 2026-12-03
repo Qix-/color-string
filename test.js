@@ -28,8 +28,8 @@ assert.deepEqual(string.get.hsl('hsl(240, 100%, 50.5%)'), [240, 100, 50.5, 1]);
 assert.deepEqual(string.get.hsl('HSL(240 100% 50.5%)'), [240, 100, 50.5, 1]);
 assert.deepEqual(string.get.hsl('hsl(240deg, 100%, 50.5%)'), [240, 100, 50.5, 1]);
 assert.deepEqual(string.get.hsl('hsl(240DEG 100% 50.5%)'), [240, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(240, 100%, 50.5%)'), [240, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('HWB(240DEG, 100%, 50.5%)'), [240, 100, 50.5, 1]);
+assert.deepEqual(string.get.hwb('hwb(240, 100%, 50.5%)'), [240, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('HWB(240DEG, 100%, 50.5%)'), [240, 66.44518272425249, 33.5548172757475, 1]);
 assert.deepEqual(string.get.hwb('hwb(12 50% 0%)'), [12, 50, 0, 1]);
 
 // Generic .get()
@@ -55,13 +55,13 @@ assert.deepEqual(string.get('hsl(-480, 100%, 50.5%)'), {model: 'hsl', value: [24
 assert.deepEqual(string.get('hsl(240 100% 50.5%)'), {model: 'hsl', value: [240, 100, 50.5, 1]});
 assert.deepEqual(string.get('hsl(240deg, 100%, 50.5%)'), {model: 'hsl', value: [240, 100, 50.5, 1]});
 assert.deepEqual(string.get('hsl(240deg 100% 50.5%)'), {model: 'hsl', value: [240, 100, 50.5, 1]});
-assert.deepEqual(string.get('hwb(240, 100%, 50.5%)'), {model: 'hwb', value: [240, 100, 50.5, 1]});
-assert.deepEqual(string.get('hwb(240deg, 100%, 50.5%)'), {model: 'hwb', value: [240, 100, 50.5, 1]});
+assert.deepEqual(string.get('hwb(240, 100%, 50.5%)'), {model: 'hwb', value: [240, 66.44518272425249, 33.5548172757475, 1]});
+assert.deepEqual(string.get('hwb(240deg, 100%, 50.5%)'), {model: 'hwb', value: [240, 66.44518272425249, 33.5548172757475, 1]});
 assert.deepEqual(string.get('hwb(12 50% 0%)'), {model: 'hwb', value: [12, 50, 0, 1]});
 
 // Invalid generic .get() calls
-assert.deepEqual(string.get('hsla(250, 100%, 50%, 50%)'), null);
-assert.deepEqual(string.get('hsl(250 100% 50% / 50%)'), null);
+assert.deepEqual(string.get('hsla(250, 100%, 50%, 50%)'), {model: 'hsl', value: [250, 100, 50, 0.5]});
+assert.deepEqual(string.get('hsl(250 100% 50% / 50%)'), {model: 'hsl', value: [250, 100, 50, 0.5]});
 assert.deepEqual(string.get('rgba(250, 100%, 50%, 50%)'), null);
 assert.deepEqual(string.get('rgba(250 100% 50% 50%)'), null);
 assert.deepEqual(string.get('333333'), null);
@@ -108,19 +108,19 @@ assert.deepEqual(string.get.hsl('hsla(-10.0, 100%, 50%, -0.2)'), [350, 100, 50, 
 assert.deepEqual(string.get.hsl('hsl(-10.0 100% 50% / -0.2)'), [350, 100, 50, 0]);
 assert.deepEqual(string.get.hsl('hsla(.5, 100%, 50%, -0.2)'), [0.5, 100, 50, 0]);
 assert.deepEqual(string.get.hsl('hsl(.5 100% 50% / -0.2)'), [0.5, 100, 50, 0]);
-assert.deepEqual(string.get.hwb('hwb(+240, 100%, 50.5%)'), [240, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%)'), [120, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +0.6)'), [120, 100, 50.5, 0.6]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +1e-7)'), [120, 100, 50.5, 1e-7]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, -2.e7)'), [120, 100, 50.5, 0]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +1e7)'), [120, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +1e7)'), [120, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, 127.88e4)'), [120, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, 0.2e3)'), [120, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, .1e-4)'), [120, 100, 50.5, 1e-5]);
-assert.deepEqual(string.get.hwb('hwb(10.0deg, 100%, 50.5%)'), [10, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-.5, 100%, 50.5%)'), [359.5, 100, 50.5, 1]);
-assert.deepEqual(string.get.hwb('hwb(-10.0deg, 100%, 50.5%, +0.6)'), [350, 100, 50.5, 0.6]);
+assert.deepEqual(string.get.hwb('hwb(+240, 100%, 50.5%)'), [240, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%)'), [120, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +0.6)'), [120, 66.44518272425249, 33.5548172757475, 0.6]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +1e-7)'), [120, 66.44518272425249, 33.5548172757475, 1e-7]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, -2.e7)'), [120, 66.44518272425249, 33.5548172757475, 0]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +1e7)'), [120, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, +1e7)'), [120, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, 127.88e4)'), [120, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, 0.2e3)'), [120, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-240deg, 100%, 50.5%, .1e-4)'), [120, 66.44518272425249, 33.5548172757475, 1e-5]);
+assert.deepEqual(string.get.hwb('hwb(10.0deg, 100%, 50.5%)'), [10, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-.5, 100%, 50.5%)'), [359.5, 66.44518272425249, 33.5548172757475, 1]);
+assert.deepEqual(string.get.hwb('hwb(-10.0deg, 100%, 50.5%, +0.6)'), [350, 66.44518272425249, 33.5548172757475, 0.6]);
 
 // Subsequent return values should not change array
 assert.deepEqual(string.get.rgb('blue'), [0, 0, 255, 1]);
@@ -173,7 +173,7 @@ assert.deepEqual(string.get.rgb('rgba(0 0 0 / 0)'), [0, 0, 0, 0]);
 assert.deepEqual(string.get.hsl('hsla(0, 0%, 0%, 0)'), [0, 0, 0, 0]);
 assert.deepEqual(string.get.hsl('hsl(0 0% 0% / 0)'), [0, 0, 0, 0]);
 assert.deepEqual(string.get.hsl('hsl(0deg 0% 0% / 0)'), [0, 0, 0, 0]);
-assert.deepEqual(string.get.hwb('hwb(400, 10%, 200%, 0)'), [40, 10, 100, 0]);
+assert.deepEqual(string.get.hwb('hwb(400, 10%, 200%, 0)'), [40, 10 / 210 * 100, 200 / 210 * 100, 0]);
 
 // Range
 assert.deepEqual(string.get.rgb('rgba(300, 600, 100, 3)'), [255, 255, 100, 1]);
@@ -182,7 +182,7 @@ assert.deepEqual(string.get.rgb('rgba(8000%, 100%, 333%, 88)'), [255, 255, 255, 
 assert.deepEqual(string.get.rgb('rgba(8000% 100% 333% / 88)'), [255, 255, 255, 1]);
 assert.deepEqual(string.get.hsl('hsla(400, 10%, 200%, 10)'), [40, 10, 100, 1]);
 assert.deepEqual(string.get.hsl('hsl(400 10% 200% / 10)'), [40, 10, 100, 1]);
-assert.deepEqual(string.get.hwb('hwb(400, 10%, 200%, 10)'), [40, 10, 100, 1]);
+assert.deepEqual(string.get.hwb('hwb(400, 10%, 200%, 10)'), [40, 10 / 210 * 100, 200 / 210 * 100, 1]);
 
 // Invalid
 assert.strictEqual(string.get.rgb('yellowblue'), null);
@@ -241,3 +241,9 @@ Object.keys(Object.getOwnPropertyDescriptors(Object.prototype))
 
 // Make sure writing decimal values as hex doesn't cause bizarre output (regression test, #25)
 assert.equal(string.to.hex(44.2, 83.8, 44), '#2C542C');
+
+// CSS Color 4 (#114): HWB W+B normalization, bare channel numbers, mixed RGB
+assert.deepEqual(string.get.hwb('hwb(0 200% 100%)'), [0, 200 / 300 * 100, 100 / 300 * 100, 1]);
+assert.deepEqual(string.get.hsl('hsl(120 30 50)'), [120, 30, 50, 1]);
+assert.deepEqual(string.get.hwb('hwb(120 30 50)'), [120, 30, 50, 1]);
+assert.deepEqual(string.get.rgb('rgb(255 20% 102)'), [255, 51, 102, 1]);
